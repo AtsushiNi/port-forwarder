@@ -1,0 +1,47 @@
+# ポートフォワーダー設定ファイル
+# このファイルを config.yaml にリネームして使用してください
+
+# 待ち受け設定
+server:
+  port: 8080        # 待ち受けポート
+
+# ログ設定
+logging:
+  level: "INFO"     # ログレベル: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "port-forwarder.log"  # ログファイル名（exeと同じディレクトリに作成）
+
+# フォワード先ルール
+# リクエストの内容に基づいてフォワード先を決定
+# 最初にマッチしたルールが適用されます
+rules:
+  - name: "Path and method match rule"
+    match:
+      path_prefix: "/rule/1"  # パスが /rule/1 で始まる
+      methods: ["GET", "POST", "PUT"]  # DELETE以外
+    forward:
+      protocol: "http"
+      host: "localhost"
+      port: 3001
+      strip_matched_path: false  # trueにした場合、"/rule/1"を削除したパスにフォワードされる
+
+  - name: "Header match rule"
+    match:
+      rule_header_value: "api-service"    # X-Forward-Ruleヘッダーの値が"api-service"の場合にマッチ
+    forward:
+      protocol: "https" # httpsも可能
+      host: "localhost"
+      port: 8081
+
+  - name: "All request forward"
+    match:
+      path_prefix: "/"  # すべてのパスにマッチ
+    forward:
+      protocol: "http"
+      host: "localhost"
+      port: 3000
+
+# フォワード設定
+forwarding:
+  timeout: 30  # 秒単位のタイムアウト
+  max_retries: 3  # リトライ回数
+  follow_redirects: false  # リダイレクトをフォローするか
